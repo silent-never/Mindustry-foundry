@@ -1,0 +1,561 @@
+print "Overdrive Supply 1.6"
+print "by oMega233, Nov 15 2026"
+set utype0 @flare
+set utype1 @mono
+set utype2 @poly
+set utype3 @zenith
+op mul myflag @thisy 4096
+op add myflag myflag @thisx
+op add myflag myflag 1
+set sA 129
+set sB 308
+set wantB 1
+set slowpc 75
+set stat 102
+jump 124 greaterThanEq @time tA
+jump 302 greaterThanEq @time tB
+jump 14 lessThan @time tS
+set @counter slowpc
+sensor d dome @dead
+select d strictEqual dome null 0 d
+jump 93 notEqual d 0
+jump 93 notEqual @links nl
+op equal en paused 0
+jump 28 equal protect 0
+sensor st dome @powerNetStored
+sensor cap dome @powerNetCapacity
+op mul cap cap 0.5
+select en lessThan st cap 0 en
+jump 40 strictEqual en en_last
+set en_last en
+set i 0
+op add j i 16
+op min j j nl
+getlink b i
+op add i i 1
+control enabled b en 0 0 0
+jump 33 lessThan i j
+jump 40 greaterThanEq i nl
+set slowpc 31
+select @counter greaterThanEq @time tA 124 15
+set slowpc 42
+select @counter greaterThanEq @time tA 124 15
+sensor eff dome @efficiency
+sensor si dome iS
+sensor ph dome @phase-fabric
+op min m si ph
+op equal fo eff 0
+select fo lessThan m 10 0 fo
+select since equal fo 0 @time since
+op sub w @time since
+op greaterThan idle w 10000
+op strictEqual d dome null
+op or idle idle d
+op or idle idle paused
+jump 86 notEqual idle 0
+jump 58 notEqual sA 126
+set sA 129
+set tA 0
+op div w Lk vA
+op greaterThan dual w 10500
+select wantB lessThan m 1 1 dual
+op greaterThan wantB wantB proj
+jump 66 notEqual sB 305
+jump 66 equal wantB 0
+set sB 308
+set tB 0
+set slowpc 68
+select @counter greaterThanEq @time tA 124 15
+select v equal fo 1 229 stat
+op idiv a v 16
+op mod b v 16
+lookup item ia a
+lookup item ib b
+set slowpc 75
+select @counter greaterThanEq @time tA 124 15
+sensor cfg sorter @config
+jump 80 strictEqual cfg it
+op strictEqual paused cfg @spore-pod
+op strictEqual su cfg @surge-alloy
+op xor protect protect su
+op xor half half 1
+select it equal half 0 ia ib
+select it equal paused 1 @spore-pod it
+control config sorter it 0 0 0
+op add tS @time 500
+select @counter equal half 1 18 14
+jump 89 equal sA 126
+set sA 287
+set tA 0
+jump 66 equal sB 305
+set sB 465
+set tB 0
+jump 66 always x false
+set en_last null
+set nl @links
+set i 0
+set nd null
+set sorter null
+set np 0
+jump 93 notEqual @links nl
+op add j i 8
+op min j j nl
+getlink b i
+op add i i 1
+sensor t b @type
+select nd equal t @overdrive-dome b nd
+select nd equal t @overdrive-projector b nd
+select np equal t @overdrive-projector 1 np
+select sorter equal t @sorter b sorter
+select sorter equal t @inverted-sorter b sorter
+jump 102 lessThan i j
+jump 114 greaterThanEq i nl
+set slowpc 99
+select @counter greaterThanEq @time tA 124 15
+select @counter strictEqual nd dome 115 117
+set slowpc 22
+select @counter greaterThanEq @time tA 124 15
+set dome nd
+set proj np
+op greaterThan wantB wantB proj
+select iS equal proj 1 @phase-fabric @silicon
+select use_ms equal proj 1 6290 4717
+set gret 115
+select @counter strictEqual dome null 115 548
+ubind uA
+set @counter sA
+set tA 99999999999
+select wk equal wk 1 null wk
+select @counter greaterThanEq @time tB 302 16
+jump 15 strictEqual dome null
+set stat 106
+set kmax 4
+set dmax 99999999999
+set wret 141
+set fret 138
+set yret 15
+set me 1
+select @counter equal wk me 510 481
+set stat 229
+op add tA @time 1000
+select @counter greaterThanEq @time tB 302 16
+set ruA null
+jump 144 always x false
+set ruA uA
+set uA @unit
+set kA k
+select tB strictEqual uB null 0 tB
+set sA 153
+jump 151 notEqual core null
+ulocate building core false @copper cx cy found core
+set rc null
+ucontrol approach cx cy 5 0 0
+select @counter greaterThanEq @time tB 302 16
+set gret 155
+select @counter strictEqual rc null 548 gret
+sensor vA @unit @speed
+op add w @time 15000
+select upA equal kA 0 99999999999 w
+op add clA @time 1900
+set capA 2000
+set stat 255
+set rret 164
+set ru ruA
+jump 538 notEqual ru null
+ubind uA
+sensor c uA @controller
+jump 237 notEqual c @this
+ucontrol within cx cy rc c 0
+jump 204 notEqual c 0
+sensor x @unit @x
+sensor y @unit @y
+op sub x x cx
+op sub y y cy
+op len d x y
+op sub d d rc
+op mul e d 1000
+op div e e vA
+op add eA @time e
+op add lA eA 2000
+set sA 180
+sensor c uA @controller
+jump 237 notEqual c @this
+ucontrol within cx cy rc c 0
+jump 204 notEqual c 0
+jump 186 lessThan @time eA
+jump 15 lessThan @time lA
+ucontrol approach cx cy 5 0 0
+op sub w eA @time
+op max w w 250
+op min w w capA
+op add tA @time w
+jump 15 lessThan @time clA
+op add clA @time 1900
+jump 15 lessThan w 2500
+op mul dmax w vA
+op mul dmax dmax 0.0005
+op add kmax kA 1
+set wret 143
+set fret 202
+set yret 517
+set me 1
+select @counter equal wk me 510 481
+ubind uA
+select @counter greaterThanEq @time tB 302 16
+sensor si dome iS
+sensor ph dome @phase-fabric
+select bb notEqual wantB 0 99 0
+select bb strictEqual uB null 0 bb
+op add ph ph bb
+select iA lessThan ph si @phase-fabric iS
+op min s ph si
+op div e Lk vA
+op idiv need e use_ms
+op add need need 11
+op sub need need s
+select need equal bb 0 need 10
+ucontrol itemTake core iA need 0 0
+sensor f @unit @firstItem
+jump 232 notEqual f iA
+select oA equal iA @phase-fabric iS @phase-fabric
+sensor qA @unit @totalItems
+set clA 99999999999
+set capA 7000
+ucontrol approach dx dy 5 0 0
+op add eA @time e
+op add lA eA 2000
+op sub w e 300
+op min w w 7000
+op add tA @time w
+set sA 240
+set stat 170
+select @counter greaterThanEq @time tB 302 16
+ucontrol itemDrop core 999 0 0 0
+set gret 235
+jump 544 always x false
+op add eA @time 1500
+jump 187 always x false
+set uA null
+set sA 129
+select @counter greaterThanEq @time tB 302 16
+sensor c @unit @controller
+jump 237 notEqual c @this
+ucontrol itemDrop dome 999 0 0 0
+sensor n @unit @totalItems
+jump 253 lessThan n qA
+jump 251 lessThan @time eA
+jump 15 lessThan @time lA
+sensor h dome iA
+jump 251 lessThan h 10
+sensor h dome oA
+jump 261 equal h 0
+ucontrol approach dx dy 5 0 0
+jump 187 always x false
+set qA n
+jump 261 equal n 0
+sensor c dome @efficiency
+jump 261 equal c 0
+select c strictEqual uB null n 0
+jump 261 greaterThan c 1
+op add tA @time 250
+select @counter greaterThanEq @time tB 302 16
+set stat 255
+select c equal n 0 upA 99999999999
+jump 275 greaterThanEq @time c
+set gret 266
+jump 544 always x false
+ucontrol approach cx cy 5 0 0
+op div e Lk vA
+op add eA @time e
+op add lA eA 2000
+op sub w e 300
+op min w w 7000
+op add tA @time w
+set sA 180
+select @counter greaterThanEq @time tB 302 16
+op add upA @time 15000
+set kmax kA
+op add dmax L 20
+set wret 143
+set fret 283
+set yret 517
+set me 1
+select @counter equal wk me 510 481
+ubind uA
+sensor c uA @controller
+jump 237 notEqual c @this
+jump 264 always x false
+sensor c @unit @controller
+jump 296 notEqual c @this
+sensor n @unit @totalItems
+jump 297 equal n 0
+ucontrol approach cx cy 5 0 0
+ucontrol itemDrop core 999 0 0 0
+op add tA @time 250
+set gret 15
+jump 544 always x false
+set uA null
+set ru uA
+set uA null
+set sA 126
+set rret 15
+jump 538 always x false
+ubind uB
+set @counter sB
+set sB 305
+set tB 99999999999
+select wk equal wk 2 null wk
+select @counter lessThan @time tS 14 17
+jump 304 equal wantB 0
+jump 305 strictEqual uA null
+set kmax 4
+set dmax 99999999999
+set wret 319
+set fret 317
+set yret 16
+set me 2
+select @counter equal wk me 510 481
+op add tB @time 2000
+select @counter lessThan @time tS 14 17
+set ruB null
+jump 322 always x false
+set ruB uB
+set uB @unit
+set kB k
+set sB 330
+jump 328 notEqual core null
+ulocate building core false @copper cx cy found core
+set rc null
+ucontrol approach cx cy 5 0 0
+select @counter lessThan @time tS 14 17
+set gret 332
+select @counter strictEqual rc null 548 gret
+sensor vB @unit @speed
+op add w @time 15000
+select upB equal kB 0 99999999999 w
+op add clB @time 1900
+set capB 2000
+set rret 340
+set ru ruB
+jump 538 notEqual ru null
+ubind uB
+sensor c uB @controller
+jump 411 notEqual c @this
+ucontrol within cx cy rc c 0
+jump 356 notEqual c 0
+sensor x @unit @x
+sensor y @unit @y
+op sub x x cx
+op sub y y cy
+op len d x y
+op sub d d rc
+op mul e d 1000
+op div e e vB
+op add eB @time e
+op add lB eB 2000
+set sB 356
+sensor c uB @controller
+jump 411 notEqual c @this
+op div e Lk vB
+sensor ph dome @phase-fabric
+op idiv needB e use_ms
+op add needB needB 10
+op sub needB needB ph
+op min needB needB 10
+select needB notEqual dual 0 10 needB
+ucontrol within cx cy rc c 0
+jump 387 notEqual c 0
+jump 369 lessThan @time eB
+jump 16 lessThan @time lB
+ucontrol approach cx cy 5 0 0
+op sub w eB @time
+op max w w 250
+op min w w capB
+op add tB @time w
+jump 16 lessThan @time clB
+op add clB @time 1900
+jump 16 lessThan w 2500
+op mul dmax w vB
+op mul dmax dmax 0.0005
+op add kmax kB 1
+set wret 321
+set fret 385
+set yret 517
+set me 2
+select @counter equal wk me 510 481
+ubind uB
+select @counter lessThan @time tS 14 17
+jump 391 notEqual wantB 0
+jump 465 equal bb 0
+jump 465 notEqual sA 240
+jump 465 lessThan needB 1
+ucontrol itemTake core @phase-fabric needB 0 0
+sensor f @unit @firstItem
+jump 405 notEqual f @phase-fabric
+sensor qB @unit @totalItems
+set clB 99999999999
+set capB 7000
+ucontrol approach dx dy 5 0 0
+op add eB @time e
+op add lB eB 2000
+op sub w e 300
+op min w w 7000
+op add tB @time w
+set sB 414
+select @counter lessThan @time tS 14 17
+ucontrol itemDrop core 999 0 0 0
+jump 460 strictEqual uA null
+set gret 409
+jump 544 always x false
+op add eB @time 1500
+jump 370 always x false
+set uB null
+set sB 308
+select @counter lessThan @time tS 14 17
+sensor c @unit @controller
+jump 411 notEqual c @this
+ucontrol itemDrop dome 999 0 0 0
+sensor n @unit @totalItems
+jump 427 lessThan n qB
+jump 425 lessThan @time eB
+jump 16 lessThan @time lB
+sensor h dome @phase-fabric
+jump 425 lessThan h 10
+sensor h dome iS
+jump 433 equal h 0
+ucontrol approach dx dy 5 0 0
+jump 370 always x false
+set qB n
+jump 433 equal n 0
+sensor c dome @efficiency
+jump 433 equal c 0
+op add tB @time 250
+select @counter lessThan @time tS 14 17
+jump 460 strictEqual uA null
+jump 465 equal wantB 0
+select c equal n 0 upB 99999999999
+jump 448 greaterThanEq @time c
+set gret 439
+jump 544 always x false
+ucontrol approach cx cy 5 0 0
+op div e Lk vB
+op add eB @time e
+op add lB eB 2000
+op sub w e 300
+op min w w 7000
+op add tB @time w
+set sB 356
+select @counter lessThan @time tS 14 17
+op add upB @time 15000
+set kmax kB
+op add dmax L 20
+set wret 321
+set fret 456
+set yret 517
+set me 2
+select @counter equal wk me 510 481
+ubind uB
+sensor c uB @controller
+jump 411 notEqual c @this
+jump 437 always x false
+set k kB
+set wk null
+set uB null
+set sB 308
+jump 141 always x false
+sensor c @unit @controller
+jump 474 notEqual c @this
+sensor n @unit @totalItems
+jump 475 equal n 0
+ucontrol approach cx cy 5 0 0
+ucontrol itemDrop core 999 0 0 0
+op add tB @time 250
+set gret 16
+jump 544 always x false
+set uB null
+set ru uB
+set uB null
+set sB 305
+set rret 16
+jump 538 always x false
+jump 510 equal wk me
+select @counter notEqual wk null 482 483
+select @counter equal yret 517 fret yret
+set wk me
+set k 0
+select T equal k 1 utype1 utype0
+select T2 equal k 3 utype3 utype2
+select T lessThan k 2 T T2
+ubind T
+set first @unit
+jump 515 strictEqual first null
+op add wend @time 500
+sensor c @unit @controlled
+jump 519 equal c 0
+ubind T
+jump 515 equal @unit first
+sensor c @unit @controlled
+jump 521 equal c 0
+ubind T
+jump 515 equal @unit first
+sensor c @unit @controlled
+jump 523 equal c 0
+ubind T
+jump 515 equal @unit first
+sensor c @unit @controlled
+jump 525 equal c 0
+ubind T
+jump 515 equal @unit first
+jump 492 lessThan @time wend
+set @counter yret
+sensor d first @dead
+jump 515 notEqual d 0
+ubind T
+jump 515 equal @unit first
+jump 491 always x false
+op add k k 1
+jump 485 lessThan k kmax
+set wk null
+set @counter fret
+set back 496
+jump 526 always x false
+set back 500
+jump 526 always x false
+set back 504
+jump 526 always x false
+set back 492
+sensor x @unit @x
+sensor y @unit @y
+op sub x x cx
+op sub y y cy
+op len d x y
+jump 535 greaterThan d dmax
+set wk null
+ucontrol flag myflag 0 0 0 0
+set @counter wret
+ubind T
+jump 515 equal @unit first
+set @counter back
+sensor c ru @controller
+jump 543 notEqual c @this
+ubind ru
+ucontrol flag 0 0 0 0 0
+ucontrol unbind 0 0 0 0 0
+set @counter rret
+set c core
+ulocate building core false @copper cx cy found c
+select @counter strictEqual c core gret 547
+set core c
+sensor dx dome @x
+sensor dy dome @y
+select rd equal proj 1 6.625 7.125
+sensor rc core @size
+op mul rc rc 0.5
+op add rc rc 5.625
+op sub x cx dx
+op sub y cy dy
+op len L x y
+op sub L L rd
+op sub L L rc
+op mul Lk L 1000
+set @counter gret

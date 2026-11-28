@@ -1,0 +1,10 @@
+linked message1;
+
+var count = 0;
+
+loop
+    count += 1;
+    print("运行次数：", count);
+    printflush(message1);
+    wait(1);
+end;

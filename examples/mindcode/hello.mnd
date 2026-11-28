@@ -1,0 +1,31 @@
+// A tiny Mindcode example: print a message once, then keep the processor alive.
+linked message1;
+print("Hello, Mindustry!");
+printflush(message1);
+
+sensor()
+ucontrol()
+@health
+
+sensor()
+
+sensor(to, from, type)
+
+control(to, from, type)
+
+srenso(to, from, type)
+
+sensor(to, from, type)
+
+sensor(result, object, property)
+
+control(result, object, property)
+
+printflush(message1);
+
+printflush(message1);
+
+getlink(message1);
+
+op(result, left, right)
+

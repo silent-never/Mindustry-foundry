@@ -1,0 +1,81 @@
+{
+  "name": "mindustry-mindcode-tools",
+  "displayName": "Mindustry Mindcode Tools",
+  "description": "Mindcode editing helpers and mlog compilation for Mindustry.",
+  "version": "0.1.0",
+  "publisher": "mindustry-tools",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Other"
+  ],
+  "activationEvents": [
+    "onLanguage:mindcode",
+    "onCommand:mindustryMindcode.compile"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "mindcode",
+        "aliases": [
+          "Mindcode",
+          "mindcode"
+        ],
+        "extensions": [
+          ".mnd"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "mindcode",
+        "scopeName": "source.mindcode",
+        "path": "./syntaxes/mindcode.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "mindustryMindcode.compile",
+        "title": "Mindustry: Compile Mindcode to mlog"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "mindustryMindcode.compile",
+        "key": "ctrl+shift+b",
+        "when": "editorLangId == mindcode"
+      }
+    ],
+    "configuration": {
+      "title": "Mindustry Mindcode Tools",
+      "properties": {
+        "mindustryMindcode.jarPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to Mindcode's executable JAR. Empty uses this workspace's built Mindcode JAR."
+        },
+        "mindustryMindcode.target": {
+          "type": "string",
+          "default": "8.2",
+          "description": "Mindustry Logic target passed to Mindcode."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run compile",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.7",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^4.1.1",
+    "typescript": "^5.4.5"
+  }
+}

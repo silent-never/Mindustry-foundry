@@ -1,0 +1,262 @@
+// suppertransport-teaching.mnd
+//
+// 单机穹顶补给：一架星辉从同队核心轮流运送相织布和硅。
+// 连接超速穹顶及 message1 信息板即可，材料由程序自动选择。
+
+#set target = 8W;
+
+// 可调参数
+param PHASE_REFILL_BELOW = 4;     // 低于此库存时去核心补相织布。
+param PHASE_TARGET_STOCK = 10;    // 相织布目标库存，须在穹顶容量内。
+param SILICON_REFILL_BELOW = 4;   // 低于此库存时去核心补硅。
+param SILICON_TARGET_STOCK = 10;  // 硅目标库存，须在穹顶容量内。
+param PHASE_FABRIC_RESERVE = 1;   // 相织布的随身备用量。
+param SILICON_RESERVE = 1;        // 硅的随身备用量。
+param IDLE_CHECK_SECONDS = 1;    // 待命检查间隔（游戏秒），实际限制在 0.1 到 5。
+param APPROACH_DISTANCE = 5;     // 到达判定距离（格），须在物品交互范围内。
+const UNIT_TYPE = @flare;
+
+// message1 用来显示运行状态，建议连接一个信息板。
+linked message1;
+
+// 保留已选穹顶，程序因单位丢失而重启时也优先使用原来的链接。
+noinit var DOME;
+
+begin
+    DOME = findDome(DOME);
+    while DOME == null do
+        status("等待连接超速穹顶", null);
+        wait(1);
+        DOME = findDome(DOME);   
+    end;
+
+    // 先找到活着的单位，只接管空闲单位或本处理器自己的单位。
+    loop
+        ubind(UNIT_TYPE);
+        if @unit.@dead == 0 and (@unit.@controlled == 0 or @unit.@controller == @this) then
+            stop();
+            if @unit.@controller == @this then
+                break;
+            end;
+        end;
+        if @unit.@dead == 0 then
+            status("等待空闲星辉", null);
+        else
+            status("找不到同队星辉", null);
+        end;
+        wait(0.25);
+    end;
+
+    // 找到核心。ulocate 会返回一个建筑对象。
+    var core;
+    loop
+        core = ulocate(:building, :core, false);
+        checkUnit();
+        if core != null then
+            break;
+        end;
+        status("等待找到同队核心", null);
+        wait(1);
+    end;
+
+    var pollSeconds = min(5, max(0.1, IDLE_CHECK_SECONDS));
+    var lastLoaded = null;
+    loop
+        checkUnit();
+        checkDome();
+        var held = @unit.@firstItem;
+        var needed = chooseItem(null, lastLoaded);
+
+        // 缺另一种料时，仅在已经靠近穹顶的情况下先用手头余货。
+        if (held == @phase-fabric or held == @silicon) and
+            (needed == null or needed == held or near(DOME)) then
+            moveTo(DOME, "飞往穹顶", held);
+            deliver(held);
+            held = @unit.@firstItem;
+            needed = chooseItem(null, lastLoaded);
+        end;
+
+        if needed != null and needed != held then
+            moveTo(core, "飞往核心取货", needed);
+            var loaded = loadAtCore(core, lastLoaded);
+            if loaded != null then
+                lastLoaded = loaded;
+                // 先交付本趟货，再考虑下一种，避免两种库存相同时反复换料。
+                moveTo(DOME, "飞往穹顶送货", loaded);
+                deliver(loaded);
+                wait(pollSeconds);
+            end;
+        else
+            moveTo(DOME, "飞往穹顶待命", null);
+            if held == @phase-fabric or held == @silicon then
+                status(needed == held ? "等待卸货" : "携带备用，原地待命", needed);
+            else
+                status("原地待命", null);
+            end;
+            wait(pollSeconds);
+        end;
+    end;
+end;
+
+// 原目标仍在链接中就沿用；否则选择按链接编号遇到的第一座穹顶。
+def findDome(current)
+    var first = null;
+    for var i = 0; i < @links; i++ do
+        var building = getlink(i);
+        if building.@type == @overdrive-dome and building.@dead == 0 then
+            if building == current then
+                return current;
+            end;
+            if first == null then
+                first = building;
+            end;
+        end;
+    end;
+    return first;
+end;
+
+// 核心参数为空时只按穹顶缺口判断；到核心后可跳过暂时缺货的材料。
+def chooseItem(core, lastLoaded)
+    var phase = DOME.@phase-fabric;
+    var silicon = DOME.@silicon;
+    var wantPhase = phase < min(PHASE_REFILL_BELOW, PHASE_TARGET_STOCK);
+    var wantSilicon = silicon < min(SILICON_REFILL_BELOW, SILICON_TARGET_STOCK);
+    if core != null then
+        wantPhase = wantPhase and core.@phase-fabric > 0;
+        wantSilicon = wantSilicon and core.@silicon > 0;
+    end;
+    if wantPhase and wantSilicon then
+        var phaseRatio = phase * SILICON_TARGET_STOCK;
+        var siliconRatio = silicon * PHASE_TARGET_STOCK;
+        if phaseRatio == siliconRatio then
+            return lastLoaded == @phase-fabric ? @silicon : @phase-fabric;
+        end;
+        return phaseRatio < siliconRatio ? @phase-fabric : @silicon;
+    end;
+    if wantPhase then
+        return @phase-fabric;
+    end;
+    return wantSilicon ? @silicon : null;
+end;
+
+def loadAtCore(core, lastLoaded)
+    loop
+        checkUnit();
+        checkDome();
+        if core.@dead != 0 then
+            status("核心已丢失，重新定位", null);
+            end();
+        end;
+        var needed = chooseItem(null, lastLoaded);
+        if needed == null then
+            return null;
+        end;
+        var item = chooseItem(core, lastLoaded);
+        if item == null then
+            status("核心缺货，等待补充", needed);
+        else
+            var held = @unit.@firstItem;
+            var before = @unit.@totalItems;
+            if held != null and held != item then
+                itemDrop(core, before);
+                status("退回余货，准备换料", item);
+            else
+                var goal = item == @phase-fabric ? PHASE_TARGET_STOCK : SILICON_TARGET_STOCK;
+                var spare = item == @phase-fabric ? PHASE_FABRIC_RESERVE : SILICON_RESERVE;
+                var gap = goal - DOME.sensor(item);
+                var amount = min(@unit.@itemCapacity - before, gap + max(0, floor(spare)));
+                if amount > 0 then
+                    itemTake(core, item, amount);
+                end;
+                if @unit.@firstItem == item and (@unit.@totalItems > before or amount <= 0) then
+                    return item;
+                end;
+                status("等待从核心取货", item);
+            end;
+        end;
+        wait(0.25);
+    end;
+end;
+
+void deliver(item)
+    checkDome();
+    var goal = item == @phase-fabric ? PHASE_TARGET_STOCK : SILICON_TARGET_STOCK;
+    var gap = goal - DOME.sensor(item);
+    var before = @unit.@totalItems;
+    if gap > 0 and before > 0 then
+        itemDrop(DOME, min(gap, before));
+        status(@unit.@totalItems < before ? "已向穹顶交货" : "等待穹顶接收", item);
+    end;
+end;
+
+def near(building)
+    return within(building.@x, building.@y, max(1, APPROACH_DISTANCE));
+end;
+
+void moveTo(building, travelState, item)
+    checkUnit();
+    if building.@dead != 0 then
+        status("建筑已丢失，重新定位", item);
+        end();
+    end;
+    if !near(building) then
+        status(travelState, item);
+        var x = building.@x;
+        var y = building.@y;
+        var radius = max(1, APPROACH_DISTANCE);
+        loop
+            approach(x, y, radius - 1);
+            wait(0.1);
+            checkUnit();
+            checkDome();
+            if building.@dead != 0 then
+                end();
+            end;
+            if within(x, y, radius) then
+                break;
+            end;
+        end;
+    end;
+    stop();
+end;
+
+void checkDome()
+    if findDome(DOME) != DOME then
+        stop();
+        status("穹顶链接丢失，重新查找", null);
+        end();
+    end;
+end;
+
+// 检查单位是否仍然存在并且仍由当前处理器控制。
+// @controller == @this 表示当前处理器是控制者。
+void checkUnit()
+    if @unit.@dead != 0 or @unit.@controller != @this then
+        status("单位丢失，重新绑定", null);
+        end();
+    end;
+end;
+
+def itemName(item)
+    if item == @phase-fabric then
+        return "相织布";
+    end;
+    if item == @silicon then
+        return "硅";
+    end;
+    return item == null ? "无" : "其他物品";
+end;
+
+// 每次一次性刷新整块信息板，保留库存、任务和随身货量。
+noinline void status(state, item)
+    print("【超速穹顶补给】\n");
+    print("状态：", state, "\n");
+    if DOME != null then
+        print("穹顶：", DOME.@efficiency > 0 ? "运行中" : "未运行", "\n");
+        print("相织布：", DOME.@phase-fabric, " / ", PHASE_TARGET_STOCK, "\n");
+        print("硅：", DOME.@silicon, " / ", SILICON_TARGET_STOCK, "\n");
+    end;
+    print("本次物料：", itemName(item), "\n");
+    print("随身货物：", itemName(@unit.@firstItem), " × ", max(0, @unit.@totalItems));
+    printflush(message1);
+end;

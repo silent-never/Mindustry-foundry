@@ -1,0 +1,15 @@
+{
+  "scopeName": "source.mindcode",
+  "patterns": [
+    {"include":"#comments"}, {"include":"#strings"},
+    {"name":"keyword.control.mindcode","match":"\\b(if|else|while|for|do|break|continue|return|function|def|require)\\b"},
+    {"name":"storage.type.mindcode","match":"\\b(var|const|array)\\b"},
+    {"name":"support.function.mindustry","match":"\\b(sensor|control|ucontrol|ubind|ulocate|lookup| radar|print|printflush|draw|flush|packcolor|setrule|message|cutscene|effect|explosion|spawn|status|setprop|fetch|setblock|sync|wait|stop)\\b"},
+    {"name":"constant.language.mindustry","match":"@[A-Za-z_][A-Za-z0-9_-]*"},
+    {"name":"constant.numeric.mindcode","match":"\\b\\d+(\\.\\d+)?\\b"}
+  ],
+  "repository": {
+    "comments":{"patterns":[{"name":"comment.line.double-slash.mindcode","match":"//.*$"},{"name":"comment.block.mindcode","begin":"/\\*","end":"\\*/"}]},
+    "strings":{"patterns":[{"name":"string.quoted.double.mindcode","begin":"\"","end":"\"","patterns":[{"name":"constant.character.escape.mindcode","match":"\\\\."}]}]}
+  }
+}

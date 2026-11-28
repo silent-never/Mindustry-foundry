@@ -1,0 +1,185 @@
+// suppertransport-teaching.mnd
+//
+// 这是原版 suppertransport 的“第一阶段教学实现”。
+// 它只负责一件事：让一架小飞机从核心取相位织物，送到超速穹顶。
+//
+// 与原版相比，这里暂时没有加入：
+//   1. 第二条并行运输线路；
+//   2. 分类器配置切换；
+//   3. 复杂的飞行时间预测；
+//   4. 多处理器抢占和 flag 编号；
+//   5. 电量过低时批量关闭建筑。
+//
+// 这些功能在原版中主要由 @counter + jump 组成；本文件把它们改成了
+// 函数、循环和条件，方便阅读和逐步扩展。
+
+#set target = 8W;
+
+// 可调参数
+param MIN_PHASE_FABRIC = 10;     // 穹顶目标库存，请勿超过穹顶的相位织物容量。
+param PHASE_FABRIC_RESERVE = 1;  // 单位的随身备用量，设为 0 时只按缺口取货。
+param IDLE_CHECK_SECONDS = 1;   // 在穹顶旁待命时，隔多少游戏秒再检查。
+param APPROACH_DISTANCE = 5;    // 到达判定距离（格），须在物品交互范围内。
+const UNIT_TYPE = @flare;        // 教学版固定使用 Flare。
+
+// message1 用来显示运行状态，建议连接一个信息板。
+linked message1;
+
+// 保留已选穹顶，程序因单位丢失而重启时也优先使用原来的链接。
+noinit var DOME;
+
+begin
+    DOME = findDome(DOME);
+    while DOME == null do
+        message("waiting for a linked overdrive dome");
+        wait(1);
+        DOME = findDome(DOME);
+    end;
+
+    // 先找到活着的单位，只接管空闲单位或本处理器自己的单位。
+    loop
+        ubind(UNIT_TYPE);
+        if @unit.@dead == 0 then
+            if @unit.@controlled == 0 or @unit.@controller == @this then
+                idle();
+                if @unit.@controller == @this then
+                    break;
+                end;
+            end;
+            message("waiting for a free unit: ", UNIT_TYPE);
+        else
+            message("no unit available: ", UNIT_TYPE);
+        end;
+        wait(0.25);
+    end;
+
+    // 找到核心。ulocate 会返回一个建筑对象。
+    var core;
+    loop
+        core = ulocate(:building, :core, false);
+        checkUnit();
+        if core != null then
+            break;
+        end;
+        message("waiting for a friendly core");
+        wait(1);
+    end;
+
+    message("transport unit ready");
+
+    var reserve = max(0, floor(PHASE_FABRIC_RESERVE));
+
+    loop
+        checkUnit();
+        DOME = findDome(DOME);
+        if DOME == null then
+            end();
+        end;
+        var dome = DOME;
+
+        var phaseFabric = dome.@phase-fabric;
+        var carried = @unit.@phase-fabric;
+        message("phase fabric: ", phaseFabric);
+
+        // 有货或无需取货时才去穹顶；空载且需要补货时直接去核心。
+        if carried > 0 or (phaseFabric >= MIN_PHASE_FABRIC and reserve == 0) then
+            moveTo(dome);
+            if findDome(dome) != dome then
+                end();
+            end;
+            phaseFabric = dome.@phase-fabric;
+            if phaseFabric < MIN_PHASE_FABRIC and carried > 0 then
+                message("dropping phase fabric");
+                itemDrop(dome, min(MIN_PHASE_FABRIC - phaseFabric, carried));
+                checkUnit();
+                phaseFabric = dome.@phase-fabric;
+                carried = @unit.@phase-fabric;
+            end;
+        end;
+
+        // 现有备用用完才去核心。备用量为 0 时，仅在穹顶缺货时出发。
+        if carried == 0 and (phaseFabric < MIN_PHASE_FABRIC or reserve > 0) then
+            message("going to core");
+            moveTo(core);
+            checkUnit();
+
+            loop
+                if findDome(dome) != dome then
+                    end();
+                end;
+                // 到核心后读取最新库存。遇到取货冷却或核心缺货时留在原处重试。
+                var deficit = max(0, MIN_PHASE_FABRIC - dome.@phase-fabric);
+                var amount = min(deficit + reserve, @unit.@itemCapacity);
+                if amount <= 0 then
+                    break;
+                end;
+                var item = @unit.@firstItem;
+                if item != null and item != @phase-fabric then
+                    itemDrop(@air, @unit.@totalItems);
+                end;
+                itemTake(core, @phase-fabric, amount);
+                checkUnit();
+                if @unit.@phase-fabric > 0 then
+                    break;
+                end;
+                if core.@dead != 0 then
+                    message("core lost, restarting");
+                    end();
+                end;
+                if core.@phase-fabric <= 0 then
+                    message("waiting for phase fabric in core");
+                else
+                    message("waiting to take phase fabric");
+                end;
+                wait(0.25);
+            end;
+        else
+            wait(IDLE_CHECK_SECONDS);
+        end;
+    end;
+end;
+
+// 原目标仍在链接中就沿用；否则选择按链接编号遇到的第一座穹顶。
+def findDome(current)
+    var first = null;
+    for var i = 0; i < @links; i++ do
+        var building = getlink(i);
+        if building.@type == @overdrive-dome and building.@dead == 0 then
+            if building == current then
+                return current;
+            end;
+            if first == null then
+                first = building;
+            end;
+        end;
+    end;
+    return first;
+end;
+
+// 让当前单位靠近建筑，直到距离小于 APPROACH_DISTANCE。
+// 原版反复执行 ucontrol approach，并用 within 判断是否到达；
+// Mindcode 把这段重复逻辑封装成了函数。
+void moveTo(building)
+    var x = building.@x;
+    var y = building.@y;
+
+    do
+        approach(x, y, APPROACH_DISTANCE);
+        checkUnit();
+    while !within(x, y, APPROACH_DISTANCE);
+end;
+
+// 检查单位是否仍然存在并且仍由当前处理器控制。
+// @controller == @this 表示当前处理器是控制者。
+void checkUnit()
+    if @unit.@dead != 0 or @unit.@controller != @this then
+        message("unit lost, restarting");
+        end();
+    end;
+end;
+
+// 统一输出到信息板，避免在主循环中重复写 print/printflush。
+inline void message(text...)
+    print(text);
+    printflush(message1);
+end;

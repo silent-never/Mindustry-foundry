@@ -1,0 +1,66 @@
+// 这是 suppertransport 的教学版伪代码，不是可直接编译的 Mindcode。
+// 目的是把原始 mlog 的状态机还原为容易理解的高级结构。
+
+const MIN_PHASE_FABRIC = 10;
+const UNIT_TYPES = [@flare, @mono, @poly, @zenith];
+
+function scanLinks() {
+    dome = null;
+    projector = null;
+    sorter = null;
+
+    for (i = 0; i < @links; i += 1) {
+        block = getlink(i);
+        type = sensor(block, @type);
+
+        if (type == @overdrive-dome) dome = block;
+        if (type == @overdrive-projector) projector = block;
+        if (type == @sorter || type == @inverted-sorter) sorter = block;
+    }
+}
+
+function protectPower() {
+    stored = sensor(dome, @powerNetStored);
+    capacity = sensor(dome, @powerNetCapacity);
+
+    if (stored <= 0) {
+        // 原程序会暂时关闭连接建筑，防止电网被耗尽。
+        setLinkedBuildingsEnabled(false);
+    } else {
+        setLinkedBuildingsEnabled(true);
+    }
+}
+
+function transport(unitType, itemType, amount, target) {
+    unit = ubind(unitType);
+    if (unit == null) return;
+
+    // 找到核心后取货。
+    ucontrol(approach, core.x, core.y, 5);
+    ucontrol(itemTake, core, itemType, amount);
+
+    // 飞向目标并投放。
+    ucontrol(approach, target.x, target.y, 5);
+    ucontrol(itemDrop, target, 999);
+}
+
+function main() {
+    scanLinks();
+
+    while (dome != null) {
+        protectPower();
+
+        phaseFabric = sensor(dome, @phase-fabric);
+        if (phaseFabric < MIN_PHASE_FABRIC) {
+            transport(@flare, @phase-fabric, MIN_PHASE_FABRIC - phaseFabric, dome);
+        }
+
+        if (projector != null) {
+            // 原程序在这里根据投影仪和 sorter 的配置决定第二条运输线路。
+            runSecondaryTransportIfNeeded(projector);
+        }
+
+        recoverDeadOrUncontrolledUnits();
+        wait(0.25);
+    }
+}

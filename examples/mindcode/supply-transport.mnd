@@ -1,0 +1,213 @@
+#set target = 8W;
+
+// 连一座收货建筑、一个分类器（也可用反向分类器）和一块信息板。
+// 分类器选择当前唯一要搬运的物品。
+linked sorter1, message1;
+
+param UNIT_TYPE = @flare;
+param REFILL_BELOW = 4;
+param TARGET_STOCK = 10;
+param CARRY_RESERVE = 1;
+param IDLE_CHECK_SECONDS = 1;
+param APPROACH_DISTANCE = 5;
+
+// 只认最先选定的建筑。若链接丢失，等原目标回来；重新导入可换目标。
+noinit var TARGET;
+
+begin
+    loop
+        var target = findTarget();
+        if target != null then
+            TARGET = target;
+            break;
+        end;
+        status("Connect exactly one target");
+        wait(1);
+    end;
+
+    loop
+        ubind(UNIT_TYPE);
+        if @unit.@dead == 0 and (@unit.@controlled == 0 or @unit.@controller == @this) then
+            stop();
+            if @unit.@controller == @this then
+                break;
+            end;
+        end;
+        status("Waiting for a free unit");
+        wait(0.25);
+    end;
+
+    var core;
+    loop
+        checkUnit();
+        core = ulocate(:building, :core, false);
+        if core != null then
+            break;
+        end;
+        status("Waiting for a friendly core");
+        wait(1);
+    end;
+
+    var pollSeconds = min(5, max(0.1, IDLE_CHECK_SECONDS));
+    loop
+        checkUnit();
+        checkTarget();
+        var item = sorter1.@config;
+        if item == null then
+            stop();
+            status("Select an item on sorter1");
+            wait(pollSeconds);
+            continue;
+        end;
+
+        var held = @unit.@firstItem;
+        var state = "Standby";
+
+        if held != item and needsRefill(item) then
+            moveTo(core, "Flying to core");
+            loadAtCore(core);
+        else
+            moveTo(TARGET, "Flying to target");
+            checkTarget();
+            // 飞行中可以换选材料，到达后只卸仍被选中的货物。
+            if held == item and sorter1.@config == item then
+                var before = @unit.@totalItems;
+                var gap = TARGET_STOCK - TARGET.sensor(item);
+                if gap > 0 then
+                    itemDrop(TARGET, min(gap, before));
+                    state = @unit.@totalItems < before ? "Delivered" : "Waiting to unload";
+                end;
+            end;
+            status(state);
+            wait(pollSeconds);
+        end;
+    end;
+end;
+
+// 未选过目标时，要求排除分类器和信息板后只有一个有效链接。
+def findTarget()
+    var candidate = null;
+    for var i = 0; i < @links; i++ do
+        var building = getlink(i);
+        if building == null or building.@dead != 0 then
+            continue;
+        end;
+        if TARGET != null then
+            if building == TARGET then
+                return TARGET;
+            end;
+            continue;
+        end;
+        var kind = building.@type;
+        if kind != @sorter and kind != @inverted-sorter and kind != @message then
+            if candidate != null then
+                return null;
+            end;
+            candidate = building;
+        end;
+    end;
+    return candidate;
+end;
+
+def needsRefill(item)
+    return item != null and TARGET.sensor(item) < min(REFILL_BELOW, TARGET_STOCK);
+end;
+
+void loadAtCore(core)
+    loop
+        checkUnit();
+        checkTarget();
+        if core.@dead != 0 then
+            status("Core lost, restarting");
+            end();
+        end;
+        var item = sorter1.@config;
+        if !needsRefill(item) then
+            return;
+        end;
+        if core.sensor(item) <= 0 then
+            status("Waiting for stock at core");
+        else
+            var held = @unit.@firstItem;
+            if held != null and held != item then
+                itemDrop(core, @unit.@totalItems);
+                status("Returning leftover cargo");
+            else
+                var before = @unit.@totalItems;
+                var amount = min(@unit.@itemCapacity - before,
+                    TARGET_STOCK - TARGET.sensor(item) + max(0, floor(CARRY_RESERVE)));
+                if amount > 0 then
+                    itemTake(core, item, amount);
+                end;
+                if @unit.@firstItem == item and @unit.@totalItems > before then
+                    return;
+                end;
+                if held == item and amount <= 0 then
+                    return;
+                end;
+                status("Waiting to load");
+            end;
+        end;
+        wait(0.25);
+    end;
+end;
+
+def nearTarget(building)
+    return within(building.@x, building.@y, max(1, APPROACH_DISTANCE));
+end;
+
+void moveTo(building, travelState)
+    checkUnit();
+    if building.@dead != 0 then
+        status("Destination lost, restarting");
+        end();
+    end;
+    if !nearTarget(building) then
+        status(travelState);
+        var x = building.@x;
+        var y = building.@y;
+        var radius = max(1, APPROACH_DISTANCE);
+        do
+            checkUnit();
+            checkTarget();
+            if building.@dead != 0 then
+                end();
+            end;
+            approach(x, y, radius - 1);
+            wait(0.1);
+        while !within(x, y, radius);
+    end;
+    // 进入范围后解除飞行命令，待命时只用 stop 维持控制。
+    checkUnit();
+    stop();
+end;
+
+void checkTarget()
+    if findTarget() == null then
+        stop();
+        status("Target link lost");
+        end();
+    end;
+end;
+
+void checkUnit()
+    if @unit.@dead != 0 or @unit.@controller != @this then
+        status("Unit lost, restarting");
+        end();
+    end;
+end;
+
+void status(state)
+    print("SUPPLY TRANSPORT\n");
+    print("State: ", state, "\n");
+    print("Target: ", TARGET.@type, "\n");
+    var item = sorter1.@config;
+    if item == null then
+        print("Item: Not set\n");
+    else
+        print("Item: ", item, "\n");
+        print("Stock: ", TARGET.sensor(item), " / ", TARGET_STOCK, " (refill < ", REFILL_BELOW, ")\n");
+    end;
+    print("Cargo: ", @unit.@firstItem, " ", @unit.@totalItems, " / ", @unit.@itemCapacity);
+    printflush(message1);
+end;

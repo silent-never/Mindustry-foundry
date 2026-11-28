@@ -1,0 +1,979 @@
+{
+  "schema": "mindustry-logic-v8",
+  "sourceRevision": "v160.7-9-g1a22b88057",
+  "sourceFiles": [
+    "core/src/mindustry/logic/LStatements.java",
+    "core/src/mindustry/logic/LExecutor.java",
+    "core/src/mindustry/logic/LAccess.java"
+  ],
+  "statements": [
+    {
+      "name": "noop",
+      "class": "InvalidStatement",
+      "executor": "NoopI",
+      "category": null,
+      "parameters": []
+    },
+    {
+      "name": "read",
+      "class": "ReadStatement",
+      "executor": "ReadI",
+      "category": "io",
+      "parameters": [
+        "output",
+        "target",
+        "address"
+      ]
+    },
+    {
+      "name": "write",
+      "class": "WriteStatement",
+      "executor": "WriteI",
+      "category": "io",
+      "parameters": [
+        "input",
+        "target",
+        "address"
+      ]
+    },
+    {
+      "name": "draw",
+      "class": "DrawStatement",
+      "executor": "DrawI",
+      "category": "io",
+      "parameters": [
+        "x",
+        "y",
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ]
+    },
+    {
+      "name": "print",
+      "class": "PrintStatement",
+      "executor": "PrintI",
+      "category": "io",
+      "parameters": [
+        "value"
+      ]
+    },
+    {
+      "name": "printchar",
+      "class": "PrintCharStatement",
+      "executor": "PrintCharI",
+      "category": "io",
+      "parameters": [
+        "value"
+      ]
+    },
+    {
+      "name": "format",
+      "class": "FormatStatement",
+      "executor": "FormatI",
+      "category": "io",
+      "parameters": [
+        "value"
+      ]
+    },
+    {
+      "name": "drawflush",
+      "class": "DrawFlushStatement",
+      "executor": "DrawFlushI",
+      "category": "block",
+      "parameters": [
+        "target"
+      ]
+    },
+    {
+      "name": "printflush",
+      "class": "PrintFlushStatement",
+      "executor": "PrintFlushI",
+      "category": "block",
+      "parameters": [
+        "target"
+      ]
+    },
+    {
+      "name": "getlink",
+      "class": "GetLinkStatement",
+      "executor": "GetLinkI",
+      "category": "block",
+      "parameters": [
+        "output",
+        "address"
+      ]
+    },
+    {
+      "name": "control",
+      "class": "ControlStatement",
+      "executor": "ControlI",
+      "category": "block",
+      "parameters": [
+        "target",
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ]
+    },
+    {
+      "name": "radar",
+      "class": "RadarStatement",
+      "executor": "RadarI",
+      "category": "block",
+      "parameters": [
+        "radar",
+        "sortOrder",
+        "output"
+      ]
+    },
+    {
+      "name": "sensor",
+      "class": "SensorStatement",
+      "executor": "SenseI",
+      "category": "block",
+      "parameters": [
+        "to",
+        "from",
+        "type"
+      ]
+    },
+    {
+      "name": "set",
+      "class": "SetStatement",
+      "executor": "SetI",
+      "category": "operation",
+      "parameters": [
+        "to",
+        "from"
+      ]
+    },
+    {
+      "name": "op",
+      "class": "OperationStatement",
+      "executor": "OpI",
+      "category": "operation",
+      "parameters": [
+        "dest",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "select",
+      "class": "SelectStatement",
+      "executor": "SelectI",
+      "category": "operation",
+      "parameters": [
+        "result",
+        "comp0",
+        "comp1",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "wait",
+      "class": "WaitStatement",
+      "executor": "WaitI",
+      "category": "control",
+      "parameters": [
+        "value"
+      ]
+    },
+    {
+      "name": "stop",
+      "class": "StopStatement",
+      "executor": "StopI",
+      "category": "control",
+      "parameters": []
+    },
+    {
+      "name": "lookup",
+      "class": "LookupStatement",
+      "executor": "LookupI",
+      "category": "operation",
+      "parameters": [
+        "result",
+        "id"
+      ]
+    },
+    {
+      "name": "packcolor",
+      "class": "PackColorStatement",
+      "executor": "PackColorI",
+      "category": "operation",
+      "parameters": [
+        "result",
+        "r",
+        "g",
+        "b",
+        "a"
+      ]
+    },
+    {
+      "name": "unpackcolor",
+      "class": "UnpackColorStatement",
+      "executor": "UnpackColorI",
+      "category": "operation",
+      "parameters": [
+        "r",
+        "g",
+        "b",
+        "a",
+        "value"
+      ]
+    },
+    {
+      "name": "end",
+      "class": "EndStatement",
+      "executor": "EndI",
+      "category": "control",
+      "parameters": []
+    },
+    {
+      "name": "jump",
+      "class": "JumpStatement",
+      "executor": "JumpI",
+      "category": "control",
+      "parameters": [
+        "value",
+        "compare"
+      ]
+    },
+    {
+      "name": "ubind",
+      "class": "UnitBindStatement",
+      "executor": "UnitBindI",
+      "category": "unit",
+      "parameters": [
+        "type"
+      ]
+    },
+    {
+      "name": "ucontrol",
+      "class": "UnitControlStatement",
+      "executor": "UnitControlI",
+      "category": "unit",
+      "parameters": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5"
+      ]
+    },
+    {
+      "name": "uradar",
+      "class": "UnitRadarStatement",
+      "executor": "RadarI",
+      "category": "unit",
+      "parameters": []
+    },
+    {
+      "name": "ulocate",
+      "class": "UnitLocateStatement",
+      "executor": "UnitLocateI",
+      "category": "unit",
+      "parameters": [
+        "enemy",
+        "ore",
+        "outX",
+        "outY",
+        "outFound",
+        "outBuild"
+      ]
+    },
+    {
+      "name": "query",
+      "class": "QueryStatement",
+      "executor": "QueryI",
+      "category": "world",
+      "parameters": [
+        "team",
+        "x",
+        "y",
+        "w",
+        "h"
+      ]
+    },
+    {
+      "name": "getblock",
+      "class": "GetBlockStatement",
+      "executor": "GetBlockI",
+      "category": "world",
+      "parameters": [
+        "result",
+        "x",
+        "y"
+      ]
+    },
+    {
+      "name": "setblock",
+      "class": "SetBlockStatement",
+      "executor": "SetBlockI",
+      "category": "world",
+      "parameters": [
+        "block",
+        "x",
+        "y",
+        "team",
+        "rotation"
+      ]
+    },
+    {
+      "name": "spawn",
+      "class": "SpawnUnitStatement",
+      "executor": "SpawnUnitI",
+      "category": "world",
+      "parameters": [
+        "type",
+        "x",
+        "y",
+        "rotation",
+        "team",
+        "result",
+        "effect"
+      ]
+    },
+    {
+      "name": "bullet",
+      "class": "SpawnBulletStatement",
+      "executor": "SpawnBulletI",
+      "category": "world",
+      "parameters": [
+        "result",
+        "from",
+        "index",
+        "x",
+        "y",
+        "rotation",
+        "team",
+        "owner",
+        "damage",
+        "velocityScl",
+        "lifeScl",
+        "aimX",
+        "aimY"
+      ]
+    },
+    {
+      "name": "status",
+      "class": "ApplyStatusStatement",
+      "executor": "ApplyEffectI",
+      "category": "world",
+      "parameters": [
+        "effect",
+        "unit",
+        "duration"
+      ]
+    },
+    {
+      "name": "weathersense",
+      "class": "WeatherSenseStatement",
+      "executor": "SenseWeatherI",
+      "category": "world",
+      "parameters": [
+        "to",
+        "weather"
+      ]
+    },
+    {
+      "name": "weatherset",
+      "class": "WeatherSetStatement",
+      "executor": "SetWeatherI",
+      "category": "world",
+      "parameters": [
+        "weather",
+        "state"
+      ]
+    },
+    {
+      "name": "spawnwave",
+      "class": "SpawnWaveStatement",
+      "executor": "SpawnWaveI",
+      "category": "world",
+      "parameters": [
+        "x",
+        "y",
+        "natural"
+      ]
+    },
+    {
+      "name": "setrule",
+      "class": "SetRuleStatement",
+      "executor": "SetRuleI",
+      "category": "world",
+      "parameters": [
+        "value",
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ]
+    },
+    {
+      "name": "message",
+      "class": "FlushMessageStatement",
+      "executor": "FlushMessageI",
+      "category": "world",
+      "parameters": [
+        "duration",
+        "outSuccess"
+      ]
+    },
+    {
+      "name": "cutscene",
+      "class": "CutsceneStatement",
+      "executor": "CutsceneI",
+      "category": "world",
+      "parameters": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ]
+    },
+    {
+      "name": "effect",
+      "class": "EffectStatement",
+      "executor": "EffectI",
+      "category": "world",
+      "parameters": [
+        "type",
+        "x",
+        "y",
+        "sizerot",
+        "color",
+        "data"
+      ]
+    },
+    {
+      "name": "explosion",
+      "class": "ExplosionStatement",
+      "executor": "ExplosionI",
+      "category": "world",
+      "parameters": [
+        "team",
+        "x",
+        "y",
+        "radius",
+        "damage",
+        "air",
+        "ground",
+        "pierce",
+        "effect"
+      ]
+    },
+    {
+      "name": "setrate",
+      "class": "SetRateStatement",
+      "executor": "SetRateI",
+      "category": "control",
+      "parameters": [
+        "amount"
+      ]
+    },
+    {
+      "name": "fetch",
+      "class": "FetchStatement",
+      "executor": "FetchI",
+      "category": "world",
+      "parameters": [
+        "result",
+        "team",
+        "index",
+        "extra"
+      ]
+    },
+    {
+      "name": "sync",
+      "class": "SyncStatement",
+      "executor": "SyncI",
+      "category": "world",
+      "parameters": [
+        "variable"
+      ]
+    },
+    {
+      "name": "clientdata",
+      "class": "ClientDataStatement",
+      "executor": "ClientDataI",
+      "category": "world",
+      "parameters": [
+        "channel",
+        "value",
+        "reliable"
+      ]
+    },
+    {
+      "name": "getflag",
+      "class": "GetFlagStatement",
+      "executor": "GetFlagI",
+      "category": "world",
+      "parameters": [
+        "result",
+        "flag"
+      ]
+    },
+    {
+      "name": "setflag",
+      "class": "SetFlagStatement",
+      "executor": "SetFlagI",
+      "category": "world",
+      "parameters": [
+        "flag",
+        "value"
+      ]
+    },
+    {
+      "name": "setprop",
+      "class": "SetPropStatement",
+      "executor": "SetPropI",
+      "category": "world",
+      "parameters": [
+        "type",
+        "of",
+        "value"
+      ]
+    },
+    {
+      "name": "playsound",
+      "class": "PlaySoundStatement",
+      "executor": "PlaySoundI",
+      "category": "world",
+      "parameters": [
+        "id",
+        "volume",
+        "pitch",
+        "pan",
+        "x",
+        "y",
+        "limit"
+      ]
+    },
+    {
+      "name": "playmusic",
+      "class": "PlayMusicStatement",
+      "executor": "PlayMusicI",
+      "category": "world",
+      "parameters": [
+        "name",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "setmarker",
+      "class": "SetMarkerStatement",
+      "executor": "SetMarkerI",
+      "category": "world",
+      "parameters": [
+        "id",
+        "p1",
+        "p2",
+        "p3"
+      ]
+    },
+    {
+      "name": "makemarker",
+      "class": "MakeMarkerStatement",
+      "executor": "MakeMarkerI",
+      "category": "world",
+      "parameters": [
+        "type",
+        "id",
+        "x",
+        "y",
+        "replace"
+      ]
+    },
+    {
+      "name": "localeprint",
+      "class": "LocalePrintStatement",
+      "executor": "LocalePrintI",
+      "category": "world",
+      "parameters": [
+        "value"
+      ]
+    }
+  ],
+  "access": [
+    {
+      "name": "totalItems",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "firstItem",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "totalLiquids",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "totalPower",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "itemCapacity",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "liquidCapacity",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "powerCapacity",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "powerNetStored",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "powerNetCapacity",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "powerNetIn",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "powerNetOut",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "ammo",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "ammoCapacity",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "currentAmmoType",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "memoryCapacity",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "health",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "maxHealth",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "heat",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "shield",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "armor",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "efficiency",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "progress",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "timescale",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "rotation",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "x",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "y",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "velocityX",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "velocityY",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "shootX",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "shootY",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "cameraX",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "cameraY",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "cameraWidth",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "cameraHeight",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "displayWidth",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "displayHeight",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "bufferSize",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "operations",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "size",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "solid",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "dead",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "range",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "shooting",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "boosting",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "mineX",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "mineY",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "mining",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "buildX",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "buildY",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "pingX",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "pingY",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "pingText",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "building",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "breaking",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "speed",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "team",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "type",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "flag",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "flying",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "controlled",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "controller",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "name",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "payloadCount",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "payloadType",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "totalPayload",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "payloadCapacity",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "maxUnits",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "id",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "selectedBlock",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "selectedRotation",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "bulletLifetime",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "bulletTime",
+      "object": false,
+      "parameters": []
+    },
+    {
+      "name": "enabled",
+      "object": true,
+      "parameters": [
+        "to",
+        "to",
+        "x",
+        "y",
+        "shoot",
+        "unit",
+        "shoot",
+        "to",
+        "to"
+      ]
+    }
+  ]
+}

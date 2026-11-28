@@ -1,0 +1,608 @@
+// This is an mlog code partially decompiled into Mindcode.
+//
+// NOTE: This code cannot be directly compiled by Mindcode as is!
+// All the labels, if and goto statements need to be manually revised
+// and rewritten into loops, conditional statements and functions.
+
+// The following directive instructs Mindcode to process code specific
+// to World processor in the Mindustry Logic version 8. It is not necessary
+// if you haven't decompiled World processor specific instructions.
+#set target = 8W;
+
+    print("Overdrive Supply 1.6");
+    print("by oMega233, Nov 15 2026");
+    utype0 = @flare;
+    utype1 = @mono;
+    utype2 = @poly;
+    utype3 = @zenith;
+    myflag = @thisy * 4096;
+    myflag = myflag + @thisx;
+    myflag = myflag + 1;
+    sA = 129;
+    sB = 308;
+    wantB = 1;
+    slowpc = 75;
+    stat = 102;
+// label2:
+if @time >= tA then goto label0;
+// label14:
+if @time >= tB then goto label1;
+// label39:
+if @time < tS then goto label2;
+    @counter = slowpc;
+    d = dome.sensor(@dead);
+// Cannot decompile: 
+if d != 0 then goto label3;
+if @links != nl then goto label3;
+    en = paused == 0;
+if protect == 0 then goto label4;
+    st = dome.sensor(@powerNetStored);
+    cap = dome.sensor(@powerNetCapacity);
+// Cannot decompile: 
+// label4:
+if en === en_last then goto label5;
+    en_last = en;
+    i = 0;
+    j = min((i + 16), nl);
+// label6:
+    b = getlink(i);
+    i = i + 1;
+    b.enabled = en;
+if i < j then goto label6;
+if i >= nl then goto label5;
+    slowpc = 31;
+// Cannot decompile: 
+// label5:
+    slowpc = 42;
+// Cannot decompile: 
+    eff = dome.sensor(@efficiency);
+    si = dome.sensor(iS);
+    ph = dome.sensor(@phase-fabric);
+    m = min(si, ph);
+    fo = eff == 0;
+// Cannot decompile: 
+// Cannot decompile: 
+    w = @time - since;
+if (((w > 10000) | (dome === null)) | paused) != 0 then goto label7;
+if sA != 126 then goto label8;
+    sA = 129;
+    tA = 0;
+// label8:
+    w = Lk / vA;
+    dual = w > 10500;
+// Cannot decompile: 
+    wantB = wantB > proj;
+if sB != 305 then goto label9;
+if wantB == 0 then goto label9;
+    sB = 308;
+    tB = 0;
+// label9:
+    slowpc = 68;
+// Cannot decompile: 
+// Cannot decompile: 
+    ia = lookup(:item, (v \ 16));
+    ib = lookup(:item, (v % 16));
+    slowpc = 75;
+// Cannot decompile: 
+    cfg = sorter.sensor(@config);
+if cfg === it then goto label10;
+    paused = cfg === @spore-pod;
+    protect = protect ^ (cfg === @surge-alloy);
+// label10:
+    half = half ^ 1;
+// Cannot decompile: 
+// Cannot decompile: 
+    sorter.config = it;
+    tS = @time + 500;
+// Cannot decompile: 
+// label7:
+if sA == 126 then goto label11;
+    sA = 287;
+    tA = 0;
+// label11:
+if sB == 305 then goto label9;
+    sB = 465;
+    tB = 0;
+    goto label9;
+// label3:
+    en_last = null;
+    nl = @links;
+    i = 0;
+    nd = null;
+    sorter = null;
+    np = 0;
+if @links != nl then goto label3;
+    j = min((i + 8), nl);
+// label12:
+    b = getlink(i);
+    i = i + 1;
+    t = b.sensor(@type);
+// Cannot decompile: 
+// Cannot decompile: 
+// Cannot decompile: 
+// Cannot decompile: 
+// Cannot decompile: 
+if i < j then goto label12;
+if i >= nl then goto label13;
+    slowpc = 99;
+// Cannot decompile: 
+// label13:
+// Cannot decompile: 
+    slowpc = 22;
+// Cannot decompile: 
+    dome = nd;
+    proj = np;
+    wantB = wantB > proj;
+// Cannot decompile: 
+// Cannot decompile: 
+    gret = 115;
+// Cannot decompile: 
+// label0:
+    ubind(uA);
+    @counter = sA;
+    tA = 99999999999;
+// Cannot decompile: 
+// Cannot decompile: 
+if dome === null then goto label14;
+    stat = 106;
+    kmax = 4;
+    dmax = 99999999999;
+    wret = 141;
+    fret = 138;
+    yret = 15;
+    me = 1;
+// Cannot decompile: 
+    stat = 229;
+    tA = @time + 1000;
+// Cannot decompile: 
+// label50:
+    ruA = null;
+    goto label15;
+    ruA = uA;
+// label15:
+    uA = @unit;
+    kA = k;
+// Cannot decompile: 
+    sA = 153;
+if core != null then goto label16;
+    core = ulocate(:building, :core, false, out cx, out cy, out found);
+    rc = null;
+// label16:
+    approach(cx, cy, 5);
+// Cannot decompile: 
+    gret = 155;
+// Cannot decompile: 
+    vA = @unit.sensor(@speed);
+    w = @time + 15000;
+// Cannot decompile: 
+    clA = @time + 1900;
+    capA = 2000;
+    stat = 255;
+    rret = 164;
+    ru = ruA;
+if ru != null then goto label17;
+    ubind(uA);
+    c = uA.sensor(@controller);
+if c != @this then goto label18;
+    c = within(cx, cy, rc);
+if c != 0 then goto label19;
+    x = @unit.sensor(@x);
+    y = @unit.sensor(@y);
+    e = (len((x - cx), (y - cy)) - rc) * 1000;
+    e = e / vA;
+    eA = @time + e;
+    lA = eA + 2000;
+    sA = 180;
+    c = uA.sensor(@controller);
+if c != @this then goto label18;
+    c = within(cx, cy, rc);
+if c != 0 then goto label19;
+if @time < eA then goto label20;
+if @time < lA then goto label14;
+// label20:
+    approach(cx, cy, 5);
+// label23:
+    w = eA - @time;
+    w = max(w, 250);
+    w = min(w, capA);
+    tA = @time + w;
+if @time < clA then goto label14;
+    clA = @time + 1900;
+if w < 2500 then goto label14;
+    dmax = (w * vA) * 0.0005;
+    kmax = kA + 1;
+    wret = 143;
+    fret = 202;
+    yret = 517;
+    me = 1;
+// Cannot decompile: 
+    ubind(uA);
+// Cannot decompile: 
+// label19:
+    si = dome.sensor(iS);
+    ph = dome.sensor(@phase-fabric);
+// Cannot decompile: 
+// Cannot decompile: 
+// Cannot decompile: 
+    e = Lk / vA;
+// Cannot decompile: 
+    itemTake(core, iA, (((e \ use_ms) + 11) - min((ph + bb), si)));
+    f = @unit.sensor(@firstItem);
+if f != iA then goto label21;
+// Cannot decompile: 
+    qA = @unit.sensor(@totalItems);
+    clA = 99999999999;
+    capA = 7000;
+    approach(dx, dy, 5);
+    eA = @time + e;
+    lA = eA + 2000;
+    w = e - 300;
+    w = min(w, 7000);
+    tA = @time + w;
+    sA = 240;
+    stat = 170;
+// Cannot decompile: 
+// label21:
+    itemDrop(core, 999);
+    gret = 235;
+    goto label22;
+    eA = @time + 1500;
+    goto label23;
+// label18:
+    uA = null;
+    sA = 129;
+// Cannot decompile: 
+    c = @unit.sensor(@controller);
+if c != @this then goto label18;
+    itemDrop(dome, 999);
+    n = @unit.sensor(@totalItems);
+if n < qA then goto label24;
+if @time < eA then goto label25;
+if @time < lA then goto label14;
+    h = dome.sensor(iA);
+if h < 10 then goto label25;
+    h = dome.sensor(oA);
+if h == 0 then goto label26;
+// label25:
+    approach(dx, dy, 5);
+    goto label23;
+// label24:
+    qA = n;
+if n == 0 then goto label26;
+    c = dome.sensor(@efficiency);
+if c == 0 then goto label26;
+// Cannot decompile: 
+if c > 1 then goto label26;
+    tA = @time + 250;
+// Cannot decompile: 
+// label26:
+    stat = 255;
+// Cannot decompile: 
+if @time >= c then goto label27;
+// label28:
+    gret = 266;
+    goto label22;
+    approach(cx, cy, 5);
+    e = Lk / vA;
+    eA = @time + e;
+    lA = eA + 2000;
+    w = e - 300;
+    w = min(w, 7000);
+    tA = @time + w;
+    sA = 180;
+// Cannot decompile: 
+// label27:
+    upA = @time + 15000;
+    kmax = kA;
+    dmax = L + 20;
+    wret = 143;
+    fret = 283;
+    yret = 517;
+    me = 1;
+// Cannot decompile: 
+    ubind(uA);
+    c = uA.sensor(@controller);
+if c != @this then goto label18;
+    goto label28;
+    c = @unit.sensor(@controller);
+if c != @this then goto label29;
+    n = @unit.sensor(@totalItems);
+if n == 0 then goto label30;
+    approach(cx, cy, 5);
+    itemDrop(core, 999);
+    tA = @time + 250;
+    gret = 15;
+    goto label22;
+// label29:
+    uA = null;
+// label30:
+    ru = uA;
+    uA = null;
+    sA = 126;
+    rret = 15;
+    goto label17;
+// label1:
+    ubind(uB);
+    @counter = sB;
+// label31:
+    sB = 305;
+// label32:
+    tB = 99999999999;
+// Cannot decompile: 
+// Cannot decompile: 
+if wantB == 0 then goto label31;
+if uA === null then goto label32;
+    kmax = 4;
+    dmax = 99999999999;
+    wret = 319;
+    fret = 317;
+    yret = 16;
+    me = 2;
+// Cannot decompile: 
+    tB = @time + 2000;
+// Cannot decompile: 
+    ruB = null;
+    goto label33;
+    ruB = uB;
+// label33:
+    uB = @unit;
+    kB = k;
+    sB = 330;
+if core != null then goto label34;
+    core = ulocate(:building, :core, false, out cx, out cy, out found);
+    rc = null;
+// label34:
+    approach(cx, cy, 5);
+// Cannot decompile: 
+    gret = 332;
+// Cannot decompile: 
+    vB = @unit.sensor(@speed);
+    w = @time + 15000;
+// Cannot decompile: 
+    clB = @time + 1900;
+    capB = 2000;
+    rret = 340;
+    ru = ruB;
+if ru != null then goto label17;
+    ubind(uB);
+    c = uB.sensor(@controller);
+if c != @this then goto label35;
+    c = within(cx, cy, rc);
+if c != 0 then goto label36;
+    x = @unit.sensor(@x);
+    y = @unit.sensor(@y);
+    e = (len((x - cx), (y - cy)) - rc) * 1000;
+    e = e / vB;
+    eB = @time + e;
+    lB = eB + 2000;
+    sB = 356;
+// label36:
+    c = uB.sensor(@controller);
+if c != @this then goto label35;
+    e = Lk / vB;
+    ph = dome.sensor(@phase-fabric);
+    needB = e \ use_ms;
+    needB = needB + 10;
+    needB = needB - ph;
+    needB = min(needB, 10);
+// Cannot decompile: 
+    c = within(cx, cy, rc);
+if c != 0 then goto label37;
+if @time < eB then goto label38;
+if @time < lB then goto label39;
+// label38:
+    approach(cx, cy, 5);
+// label44:
+    w = eB - @time;
+    w = max(w, 250);
+    w = min(w, capB);
+    tB = @time + w;
+if @time < clB then goto label39;
+    clB = @time + 1900;
+if w < 2500 then goto label39;
+    dmax = (w * vB) * 0.0005;
+    kmax = kB + 1;
+    wret = 321;
+    fret = 385;
+    yret = 517;
+    me = 2;
+// Cannot decompile: 
+    ubind(uB);
+// Cannot decompile: 
+// label37:
+if wantB != 0 then goto label40;
+if bb == 0 then goto label41;
+if sA != 240 then goto label41;
+if needB < 1 then goto label41;
+// label40:
+    itemTake(core, @phase-fabric, needB);
+    f = @unit.sensor(@firstItem);
+if f != @phase-fabric then goto label42;
+    qB = @unit.sensor(@totalItems);
+    clB = 99999999999;
+    capB = 7000;
+    approach(dx, dy, 5);
+    eB = @time + e;
+    lB = eB + 2000;
+    w = e - 300;
+    w = min(w, 7000);
+    tB = @time + w;
+    sB = 414;
+// Cannot decompile: 
+// label42:
+    itemDrop(core, 999);
+if uA === null then goto label43;
+    gret = 409;
+    goto label22;
+    eB = @time + 1500;
+    goto label44;
+// label35:
+    uB = null;
+    sB = 308;
+// Cannot decompile: 
+    c = @unit.sensor(@controller);
+if c != @this then goto label35;
+    itemDrop(dome, 999);
+    n = @unit.sensor(@totalItems);
+if n < qB then goto label45;
+if @time < eB then goto label46;
+if @time < lB then goto label39;
+    h = dome.sensor(@phase-fabric);
+if h < 10 then goto label46;
+    h = dome.sensor(iS);
+if h == 0 then goto label47;
+// label46:
+    approach(dx, dy, 5);
+    goto label44;
+// label45:
+    qB = n;
+if n == 0 then goto label47;
+    c = dome.sensor(@efficiency);
+if c == 0 then goto label47;
+    tB = @time + 250;
+// Cannot decompile: 
+// label47:
+if uA === null then goto label43;
+if wantB == 0 then goto label41;
+// Cannot decompile: 
+if @time >= c then goto label48;
+// label49:
+    gret = 439;
+    goto label22;
+    approach(cx, cy, 5);
+    e = Lk / vB;
+    eB = @time + e;
+    lB = eB + 2000;
+    w = e - 300;
+    w = min(w, 7000);
+    tB = @time + w;
+    sB = 356;
+// Cannot decompile: 
+// label48:
+    upB = @time + 15000;
+    kmax = kB;
+    dmax = L + 20;
+    wret = 321;
+    fret = 456;
+    yret = 517;
+    me = 2;
+// Cannot decompile: 
+    ubind(uB);
+    c = uB.sensor(@controller);
+if c != @this then goto label35;
+    goto label49;
+// label43:
+    k = kB;
+    wk = null;
+    uB = null;
+    sB = 308;
+    goto label50;
+// label41:
+    c = @unit.sensor(@controller);
+if c != @this then goto label51;
+    n = @unit.sensor(@totalItems);
+if n == 0 then goto label52;
+    approach(cx, cy, 5);
+    itemDrop(core, 999);
+    tB = @time + 250;
+    gret = 16;
+    goto label22;
+// label51:
+    uB = null;
+// label52:
+    ru = uB;
+    uB = null;
+    sB = 305;
+    rret = 16;
+    goto label17;
+if wk == me then goto label53;
+// Cannot decompile: 
+// Cannot decompile: 
+    wk = me;
+    k = 0;
+// label61:
+// Cannot decompile: 
+// Cannot decompile: 
+// Cannot decompile: 
+    ubind(T);
+    first = @unit;
+if first === null then goto label54;
+// label60:
+    wend = @time + 500;
+// label59:
+    c = @unit.sensor(@controlled);
+if c == 0 then goto label55;
+    ubind(T);
+if @unit == first then goto label54;
+    c = @unit.sensor(@controlled);
+if c == 0 then goto label56;
+    ubind(T);
+if @unit == first then goto label54;
+    c = @unit.sensor(@controlled);
+if c == 0 then goto label57;
+    ubind(T);
+if @unit == first then goto label54;
+    c = @unit.sensor(@controlled);
+if c == 0 then goto label58;
+    ubind(T);
+if @unit == first then goto label54;
+if @time < wend then goto label59;
+    @counter = yret;
+// label53:
+    d = first.sensor(@dead);
+if d != 0 then goto label54;
+    ubind(T);
+if @unit == first then goto label54;
+    goto label60;
+// label54:
+    k = k + 1;
+if k < kmax then goto label61;
+    wk = null;
+    @counter = fret;
+// label55:
+    back = 496;
+    goto label62;
+// label56:
+    back = 500;
+    goto label62;
+// label57:
+    back = 504;
+    goto label62;
+// label58:
+    back = 492;
+// label62:
+    x = @unit.sensor(@x);
+    y = @unit.sensor(@y);
+if len((x - cx), (y - cy)) > dmax then goto label63;
+    wk = null;
+    flag(myflag);
+    @counter = wret;
+// label63:
+    ubind(T);
+if @unit == first then goto label54;
+    @counter = back;
+// label17:
+    c = ru.sensor(@controller);
+if c != @this then goto label64;
+    ubind(ru);
+    flag(0);
+    unbind();
+// label64:
+    @counter = rret;
+// label22:
+    c = core;
+    c = ulocate(:building, :core, false, out cx, out cy, out found);
+// Cannot decompile: 
+    core = c;
+    dx = dome.sensor(@x);
+    dy = dome.sensor(@y);
+// Cannot decompile: 
+    rc = core.sensor(@size);
+    rc = rc * 0.5;
+    rc = rc + 5.625;
+    L = len((cx - dx), (cy - dy));
+    L = L - rd;
+    L = L - rc;
+    Lk = L * 1000;
+    @counter = gret;
+
