@@ -1,7 +1,9 @@
 // 微型处理器快刷版：每轮先刷新信息板，再执行一个运输步骤。
-// 连接一座超速穹顶和 message1。每台处理器只控制一架星辉。
+// 连接一座超速穹顶和 message1。每台处理器只控制一个运输单位。
 #set target = 8W;
 linked message1;
+
+const UNIT_TYPE = @flare;  // 在这里指定要绑定的同队飞行单位类型。
 
 param PHASE_REFILL_BELOW = 6;
 param PHASE_TARGET_STOCK = 10;
@@ -24,9 +26,9 @@ const UNLOAD = 9;
 const PLAN_MOVE = 10;
 const CHECK_CORE_MATERIAL = 11;
 
-// 单位行并入状态文字，刷新时仍只输出一个状态变量。
-const UNIT_BOUND = "\n当前单位：星辉";
-const UNIT_UNBOUND = "\n当前单位：未绑定";
+// 前缀随状态更新，单位类型只在绑定成功后读取。
+const UNIT_BOUND = "\n当前单位：@";
+const UNIT_UNBOUND = "\n当前单位：";
 
 var DOME = null;
 var PHASE_STOCK;
@@ -37,6 +39,7 @@ begin
     var stage = SEARCH_DOME;
     var resumeStage = SEARCH_DOME;
     var note = "寻找穹顶" + UNIT_UNBOUND;
+    var unitLabel = "未绑定";
     var task = "无";
     var linkIndex = 0;
     var scanIndex = 0;
@@ -56,9 +59,10 @@ begin
     var siliconSpare = max(0, floor(SILICON_RESERVE));
     var held;
     var count;
+    var nearDome = false;
 
     loop
-        print("【超速穹顶补给】\n状态：", note, "\n",
+        print("【超速穹顶补给】\n状态：", note, unitLabel, "\n",
             "穹顶：", DOME.@efficiency > 0 ? "运行中" : "未运行", "\n");
         PHASE_STOCK = DOME.@phase-fabric;
         SILICON_STOCK = DOME.@silicon;
@@ -77,6 +81,7 @@ begin
         if stage >= FIND_CORE and @unit.@controller != @this then
             stage = BIND_UNIT;
             note = "单位丢失，重新绑定" + UNIT_UNBOUND;
+            unitLabel = "未绑定";
             task = "无";
             continue;
         end;
@@ -88,7 +93,7 @@ begin
                     DOME = building;
                     linkIndex = scanIndex;
                     stage = BIND_UNIT;
-                    note = "等待空闲星辉" + UNIT_UNBOUND;
+                    note = "等待空闲运输单位" + UNIT_UNBOUND;
                 else
                     scanIndex++;
                     if scanIndex >= @links then
@@ -96,10 +101,11 @@ begin
                     end;
                 end;
             when BIND_UNIT then
-                ubind(@flare);
+                ubind(UNIT_TYPE);
                 if @unit.@dead == 0 and (@unit.@controlled == 0 or @unit.@controller == @this) then
                     stop();
                     if @unit.@controller == @this then
+                        unitLabel = @unit.@type;
                         stage = FIND_CORE;
                         note = "寻找同队核心" + UNIT_BOUND;
                     end;
@@ -114,10 +120,10 @@ begin
                 end;
             when PLAN_TRIP then
                 need = chooseMaterial(PHASE_STOCK < phaseTrigger, SILICON_STOCK < siliconTrigger);
+                nearDome = within(DOME.@x, DOME.@y, arrivalRadius);
                 stage = PLAN_MOVE;
             when PLAN_MOVE then
                 held = @unit.@firstItem;
-                var nearDome = within(DOME.@x, DOME.@y, arrivalRadius);
                 var canUnload = (held == @phase-fabric and PHASE_STOCK < PHASE_TARGET_STOCK) or
                     (held == @silicon and SILICON_STOCK < SILICON_TARGET_STOCK);
                 if canUnload and nearDome then
@@ -165,9 +171,7 @@ begin
             when AT_CORE then
                 var needPhase = PHASE_STOCK < phaseTrigger;
                 var needSilicon = SILICON_STOCK < siliconTrigger;
-                if core.@dead != 0 then
-                    stage = FIND_CORE;
-                elsif !needPhase and !needSilicon then
+                if !needPhase and !needSilicon then
                     stage = PLAN_TRIP;
                 else
                     material = chooseMaterial(needPhase and core.@phase-fabric > 0,
@@ -175,12 +179,15 @@ begin
                     stage = CHECK_CORE_MATERIAL;
                 end;
             when CHECK_CORE_MATERIAL then
-                if material == null then
+                if core.@dead != 0 then
+                    stage = FIND_CORE;
+                elsif material == null then
                     stop();
                     note = "核心缺货" + UNIT_BOUND;
                     stage = AT_CORE;
                 else
                     stage = LOAD;
+                    note = "核心装货" + UNIT_BOUND;
                 end;
             when LOAD then
                 task = material == @phase-fabric ? "相织布" : "硅";
@@ -208,7 +215,6 @@ begin
                     else
                         stage = AT_CORE;
                     end;
-                    note = "核心装货" + UNIT_BOUND;
                 end;
             when VERIFY_LOAD then
                 if @unit.@totalItems > previousCargo then
@@ -242,6 +248,7 @@ begin
                     scanIndex = 0;
                     stage = SEARCH_DOME;
                     note = "寻找穹顶" + UNIT_UNBOUND;
+                    unitLabel = "未绑定";
                     task = "无";
                 elsif getlink(scanIndex) == DOME then
                     linkIndex = scanIndex;
