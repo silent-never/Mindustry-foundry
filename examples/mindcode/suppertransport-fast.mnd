@@ -26,10 +26,6 @@ const UNLOAD = 9;
 const PLAN_MOVE = 10;
 const CHECK_CORE_MATERIAL = 11;
 
-// 前缀随状态更新，单位类型只在绑定成功后读取。
-const UNIT_BOUND = "\n当前单位：@";
-const UNIT_UNBOUND = "\n当前单位：";
-
 var DOME = null;
 var PHASE_STOCK;
 var SILICON_STOCK;
@@ -38,8 +34,9 @@ var LAST_MATERIAL = null;
 begin
     var stage = SEARCH_DOME;
     var resumeStage = SEARCH_DOME;
-    var note = "寻找穹顶" + UNIT_UNBOUND;
+    var note = "寻找穹顶";
     var unitLabel = "未绑定";
+    var unitPrefix = "";
     var task = "无";
     var linkIndex = 0;
     var scanIndex = 0;
@@ -57,12 +54,14 @@ begin
     var siliconTrigger = min(SILICON_REFILL_BELOW, SILICON_TARGET_STOCK);
     var phaseSpare = max(0, floor(PHASE_FABRIC_RESERVE));
     var siliconSpare = max(0, floor(SILICON_RESERVE));
-    var held;
+    var held = null;
     var count;
     var nearDome = false;
+    var cargoSpare = 0;
 
     loop
-        print("【超速穹顶补给】\n状态：", note, unitLabel, "\n",
+        print("【超速穹顶补给】\n当前单位：", unitPrefix, unitLabel,
+            "\n状态：", note, "\n",
             "穹顶：", DOME.@efficiency > 0 ? "运行中" : "未运行", "\n");
         PHASE_STOCK = DOME.@phase-fabric;
         SILICON_STOCK = DOME.@silicon;
@@ -75,13 +74,14 @@ begin
             scanIndex = 0;
             resumeStage = stage;
             stage = RESCAN_DOME;
-            note = resumeStage >= FIND_CORE ? "检查穹顶链接" + UNIT_BOUND : "检查穹顶链接" + UNIT_UNBOUND;
+            note = "检查穹顶链接";
             continue;
         end;
         if stage >= FIND_CORE and @unit.@controller != @this then
             stage = BIND_UNIT;
-            note = "单位丢失，重新绑定" + UNIT_UNBOUND;
+            note = "单位丢失，重新绑定";
             unitLabel = "未绑定";
+            unitPrefix = "";
             task = "无";
             continue;
         end;
@@ -93,7 +93,7 @@ begin
                     DOME = building;
                     linkIndex = scanIndex;
                     stage = BIND_UNIT;
-                    note = "等待空闲运输单位" + UNIT_UNBOUND;
+                    note = "等待空闲运输单位";
                 else
                     scanIndex++;
                     if scanIndex >= @links then
@@ -106,8 +106,9 @@ begin
                     stop();
                     if @unit.@controller == @this then
                         unitLabel = @unit.@type;
+                        unitPrefix = "@";
                         stage = FIND_CORE;
-                        note = "寻找同队核心" + UNIT_BOUND;
+                        note = "寻找同队核心";
                     end;
                 end;
             when FIND_CORE then
@@ -121,9 +122,9 @@ begin
             when PLAN_TRIP then
                 need = chooseMaterial(PHASE_STOCK < phaseTrigger, SILICON_STOCK < siliconTrigger);
                 nearDome = within(DOME.@x, DOME.@y, arrivalRadius);
+                held = @unit.@firstItem;
                 stage = PLAN_MOVE;
             when PLAN_MOVE then
-                held = @unit.@firstItem;
                 var canUnload = (held == @phase-fabric and PHASE_STOCK < PHASE_TARGET_STOCK) or
                     (held == @silicon and SILICON_STOCK < SILICON_TARGET_STOCK);
                 if canUnload and nearDome then
@@ -133,75 +134,73 @@ begin
                     destination = DOME;
                     nextStage = UNLOAD;
                     stage = FLY;
-                    note = "飞往穹顶" + UNIT_BOUND;
+                    note = "飞往穹顶";
                     task = held == @phase-fabric ? "相织布" : "硅";
                 elsif need != null and held != need then
                     destination = core;
                     nextStage = AT_CORE;
                     stage = FLY;
-                    note = "飞往核心" + UNIT_BOUND;
+                    note = "飞往核心";
                     task = need == @phase-fabric ? "相织布" : "硅";
                 elsif nearDome then
                     stop();
-                    note = "原地待命" + UNIT_BOUND;
+                    note = "原地待命";
                     task = "无";
                     stage = PLAN_TRIP;
                 else
                     destination = DOME;
                     nextStage = PLAN_TRIP;
                     stage = FLY;
-                    note = "飞往穹顶待命" + UNIT_BOUND;
+                    note = "飞往穹顶待命";
                     task = "无";
                 end;
             when FLY then
                 if destination.@dead != 0 then
                     stage = FIND_CORE;
-                    note = "建筑丢失，重新定位" + UNIT_BOUND;
+                    note = "建筑丢失，重新定位";
                 else
                     var x = destination.@x;
                     var y = destination.@y;
                     if within(x, y, arrivalRadius) then
                         stop();
                         stage = nextStage;
-                        note = stage == AT_CORE ? "到达核心" + UNIT_BOUND : "到达穹顶" + UNIT_BOUND;
+                        note = stage == AT_CORE ? "到达核心" : "到达穹顶";
                     else
                         approach(x, y, flyRadius);
                     end;
                 end;
             when AT_CORE then
-                var needPhase = PHASE_STOCK < phaseTrigger;
-                var needSilicon = SILICON_STOCK < siliconTrigger;
-                if !needPhase and !needSilicon then
-                    stage = PLAN_TRIP;
-                else
-                    material = chooseMaterial(needPhase and core.@phase-fabric > 0,
-                        needSilicon and core.@silicon > 0);
-                    stage = CHECK_CORE_MATERIAL;
-                end;
+                material = chooseMaterial(PHASE_STOCK < phaseTrigger and core.@phase-fabric > 0,
+                    SILICON_STOCK < siliconTrigger and core.@silicon > 0);
+                stage = CHECK_CORE_MATERIAL;
             when CHECK_CORE_MATERIAL then
                 if core.@dead != 0 then
                     stage = FIND_CORE;
                 elsif material == null then
-                    stop();
-                    note = "核心缺货" + UNIT_BOUND;
-                    stage = AT_CORE;
+                    if PHASE_STOCK >= phaseTrigger and SILICON_STOCK >= siliconTrigger then
+                        stage = PLAN_TRIP;
+                    else
+                        stop();
+                        note = "核心缺货";
+                        stage = AT_CORE;
+                    end;
                 else
                     stage = LOAD;
-                    note = "核心装货" + UNIT_BOUND;
+                    note = "核心装货";
+                    task = material == @phase-fabric ? "相织布" : "硅";
+                    cargoSpare = material == @phase-fabric ? phaseSpare : siliconSpare;
                 end;
             when LOAD then
-                task = material == @phase-fabric ? "相织布" : "硅";
                 held = @unit.@firstItem;
                 count = @unit.@totalItems;
                 if held != null and held != material then
                     itemDrop(core, count);
                     stage = AT_CORE;
-                    note = "退回余货" + UNIT_BOUND;
+                    note = "退回余货";
                 else
                     var gap = material == @phase-fabric ? PHASE_TARGET_STOCK - PHASE_STOCK :
                         SILICON_TARGET_STOCK - SILICON_STOCK;
-                    var spare = material == @phase-fabric ? phaseSpare : siliconSpare;
-                    var desired = gap + spare + returnBuffer;
+                    var desired = gap + cargoSpare + returnBuffer;
                     var amount = min(@unit.@itemCapacity, desired) - count;
                     if gap > 0 and amount > 0 then
                         previousCargo = count;
@@ -222,11 +221,11 @@ begin
                     destination = DOME;
                     nextStage = UNLOAD;
                     stage = FLY;
-                    note = "飞往穹顶" + UNIT_BOUND;
+                    note = "飞往穹顶";
                 else
                     departureTime = 0;
                     stage = AT_CORE;
-                    note = "等待取货" + UNIT_BOUND;
+                    note = "等待取货";
                 end;
             when UNLOAD then
                 held = @unit.@firstItem;
@@ -234,7 +233,7 @@ begin
                     SILICON_TARGET_STOCK - SILICON_STOCK;
                 if (held == @phase-fabric or held == @silicon) and gap > 0 then
                     itemDrop(DOME, min(gap, @unit.@totalItems));
-                    note = "穹顶卸货" + UNIT_BOUND;
+                    note = "穹顶卸货";
                     task = held == @phase-fabric ? "相织布" : "硅";
                 end;
                 if departureTime > 0 then
@@ -247,8 +246,9 @@ begin
                     DOME = null;
                     scanIndex = 0;
                     stage = SEARCH_DOME;
-                    note = "寻找穹顶" + UNIT_UNBOUND;
+                    note = "寻找穹顶";
                     unitLabel = "未绑定";
+                    unitPrefix = "";
                     task = "无";
                 elsif getlink(scanIndex) == DOME then
                     linkIndex = scanIndex;
